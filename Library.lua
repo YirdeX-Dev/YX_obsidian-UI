@@ -273,9 +273,6 @@ local Library = {
     DPIScale = 1,
     CornerRadius = 4,
 
-    --// Liquid Glass \\--
-    GlassTransparency = 0.5,
-
     --// Scheme \\--
     IsLightTheme = false,
     Scheme = {
@@ -1631,57 +1628,6 @@ function Library:Validate(Table: { [string]: any }, Template: { [string]: any })
 end
 
 --// Creator Functions \\--
-local GlassSchemeColors = {
-    BackgroundColor = true,
-    MainColor = true,
-}
-
-local function ApplyLiquidGlass(Object: GuiObject, Transparency: number?)
-    if not Object or not Object:IsA("GuiObject") then
-        return
-    end
-    if Object.BackgroundTransparency >= 1 then
-        return
-    end
-    Object.BackgroundTransparency = Transparency or Library.GlassTransparency or 0.5
-end
-
-local function AddGlassSheen(Parent: GuiObject)
-    if not Parent then
-        return
-    end
-
-    local Sheen = Instance.new("Frame")
-    Sheen.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    Sheen.BackgroundTransparency = 0
-    Sheen.BorderSizePixel = 0
-    Sheen.Size = UDim2.fromScale(1, 1)
-    Sheen.Active = false
-    Sheen.ZIndex = 0
-    Sheen.Parent = Parent
-
-    local Corner = Instance.new("UICorner")
-    Corner.CornerRadius = UDim.new(0, Library.CornerRadius or 4)
-    Corner.Parent = Sheen
-    table.insert(Library.Corners, Corner)
-
-    local Gradient = Instance.new("UIGradient")
-    Gradient.Rotation = 112
-    Gradient.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(210, 210, 210)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 40, 40)),
-    })
-    Gradient.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.7),
-        NumberSequenceKeypoint.new(0.42, 0.88),
-        NumberSequenceKeypoint.new(1, 0.97),
-    })
-    Gradient.Parent = Sheen
-
-    return Sheen, Gradient
-end
-
 local function FillInstance(Table: { [string]: any }, Instance: GuiObject)
     local ThemeProperties = Library.Registry[Instance] or {}
 
@@ -1717,15 +1663,6 @@ local function New(ClassName: string, Properties: { [string]: any }): any
         pcall(function()
             Instance.ZIndex = Properties.Parent.ZIndex
         end)
-    end
-
-    if Properties and Properties.BackgroundTransparency == nil then
-        local BackgroundKey = Properties.BackgroundColor3
-        if typeof(BackgroundKey) == "function" then
-            ApplyLiquidGlass(Instance)
-        elseif typeof(BackgroundKey) == "string" and GlassSchemeColors[BackgroundKey] then
-            ApplyLiquidGlass(Instance)
-        end
     end
 
     return Instance
@@ -12034,7 +11971,6 @@ function Library:CreateWindow(WindowInfo)
             })
         )
         Library:AddOutline(MainFrame)
-        AddGlassSheen(MainFrame)
         Library:MakeLine(MainFrame, {
             Position = UDim2.fromOffset(0, 48),
             Size = UDim2.new(1, 0, 0, 1),
@@ -15955,7 +15891,6 @@ function Library:CreateLoading(LoadingInfo)
         Parent = ScreenGui,
     })
     Library:AddOutline(MainFrame)
-    AddGlassSheen(MainFrame)
     table.insert(Library.Corners, New("UICorner", { CornerRadius = UDim.new(0, Library.CornerRadius), Parent = MainFrame }))
 
     local MainScale = New("UIScale", {
