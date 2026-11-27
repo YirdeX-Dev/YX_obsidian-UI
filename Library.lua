@@ -273,6 +273,9 @@ local Library = {
     DPIScale = 1,
     CornerRadius = 4,
 
+    --// Liquid Glass \\--
+    GlassTransparency = 0.5,
+
     --// Scheme \\--
     IsLightTheme = false,
     Scheme = {
@@ -306,6 +309,25 @@ local Library = {
     --// Misc \\--
     Notify = nil, Toggle = nil -- we love luau lsp
 }
+
+--// 黑白流动渐变（标题 / 底栏 / 通知进度条 共用） \\--
+local BWWhite = Color3.fromRGB(255, 255, 255)
+local BWGray  = Color3.fromRGB(160, 160, 160)
+local BWBlack = Color3.fromRGB(20, 20, 20)
+
+local function MakeBlackWhiteGradient(Shift: number): ColorSequence
+    local t = Shift % 1
+    local Wave1 = (math.sin(t * math.pi * 2) + 1) * 0.5
+    local Wave2 = (math.sin(t * math.pi * 2 + 1.6) + 1) * 0.5
+    local Wave3 = (math.sin(t * math.pi * 2 + 3.2) + 1) * 0.5
+    local Wave4 = (math.sin(t * math.pi * 2 + 4.8) + 1) * 0.5
+    return ColorSequence.new({
+        ColorSequenceKeypoint.new(0, BWBlack:Lerp(BWWhite, Wave1)),
+        ColorSequenceKeypoint.new(0.33, BWGray:Lerp(BWBlack, Wave2)),
+        ColorSequenceKeypoint.new(0.66, BWBlack:Lerp(BWWhite, Wave3)),
+        ColorSequenceKeypoint.new(1, BWWhite:Lerp(BWBlack, Wave4)),
+    })
+end
 
 if RunService:IsStudio() then
     if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
@@ -1609,6 +1631,57 @@ function Library:Validate(Table: { [string]: any }, Template: { [string]: any })
 end
 
 --// Creator Functions \\--
+local GlassSchemeColors = {
+    BackgroundColor = true,
+    MainColor = true,
+}
+
+local function ApplyLiquidGlass(Object: GuiObject, Transparency: number?)
+    if not Object or not Object:IsA("GuiObject") then
+        return
+    end
+    if Object.BackgroundTransparency >= 1 then
+        return
+    end
+    Object.BackgroundTransparency = Transparency or Library.GlassTransparency or 0.5
+end
+
+local function AddGlassSheen(Parent: GuiObject)
+    if not Parent then
+        return
+    end
+
+    local Sheen = Instance.new("Frame")
+    Sheen.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Sheen.BackgroundTransparency = 0
+    Sheen.BorderSizePixel = 0
+    Sheen.Size = UDim2.fromScale(1, 1)
+    Sheen.Active = false
+    Sheen.ZIndex = 0
+    Sheen.Parent = Parent
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, Library.CornerRadius or 4)
+    Corner.Parent = Sheen
+    table.insert(Library.Corners, Corner)
+
+    local Gradient = Instance.new("UIGradient")
+    Gradient.Rotation = 112
+    Gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(210, 210, 210)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 40, 40)),
+    })
+    Gradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.7),
+        NumberSequenceKeypoint.new(0.42, 0.88),
+        NumberSequenceKeypoint.new(1, 0.97),
+    })
+    Gradient.Parent = Sheen
+
+    return Sheen, Gradient
+end
+
 local function FillInstance(Table: { [string]: any }, Instance: GuiObject)
     local ThemeProperties = Library.Registry[Instance] or {}
 
@@ -1644,6 +1717,15 @@ local function New(ClassName: string, Properties: { [string]: any }): any
         pcall(function()
             Instance.ZIndex = Properties.Parent.ZIndex
         end)
+    end
+
+    if Properties and Properties.BackgroundTransparency == nil then
+        local BackgroundKey = Properties.BackgroundColor3
+        if typeof(BackgroundKey) == "function" then
+            ApplyLiquidGlass(Instance)
+        elseif typeof(BackgroundKey) == "string" and GlassSchemeColors[BackgroundKey] then
+            ApplyLiquidGlass(Instance)
+        end
     end
 
     return Instance
@@ -11529,6 +11611,25 @@ function Library:Notify(...)
         Parent = TimerBar,
     })
 
+    local TimerGradient = Instance.new("UIGradient")
+    TimerGradient.Rotation = 0
+    TimerGradient.Parent = TimerFill
+    TimerGradient.Color = MakeBlackWhiteGradient(0)
+
+    local TimerColorConnection
+    TimerColorConnection = RunService.RenderStepped:Connect(function()
+        if Library.Unloaded or Data.Destroyed or not TimerFill or not TimerFill.Parent then
+            if TimerColorConnection then
+                TimerColorConnection:Disconnect()
+                TimerColorConnection = nil
+            end
+            return
+        end
+        TimerFill.BackgroundColor3 = Color3.new(1, 1, 1)
+        TimerGradient.Color = MakeBlackWhiteGradient((os.clock() * 0.35) % 1)
+    end)
+    Library:GiveSignal(TimerColorConnection)
+
     if typeof(Data.Time) == "Instance" then
         TimerFill.Size = UDim2.fromScale(0, 1)
     end
@@ -11933,6 +12034,7 @@ function Library:CreateWindow(WindowInfo)
             })
         )
         Library:AddOutline(MainFrame)
+        AddGlassSheen(MainFrame)
         Library:MakeLine(MainFrame, {
             Position = UDim2.fromOffset(0, 48),
             Size = UDim2.new(1, 0, 0, 1),
@@ -12055,6 +12157,20 @@ function Library:CreateWindow(WindowInfo)
             WindowTitle.Size = UDim2.new(0, math.min(NaturalWidth, MaxWidth), 1, 0)
         end
         RefreshWindowTitleSize()
+
+        local TitleGradient = Instance.new("UIGradient")
+        TitleGradient.Rotation = 0
+        TitleGradient.Offset = Vector2.zero
+        TitleGradient.Parent = WindowTitle
+        TitleGradient.Color = MakeBlackWhiteGradient(0)
+
+        Library:GiveSignal(RunService.RenderStepped:Connect(function()
+            if Library.Unloaded or not WindowTitle or not WindowTitle.Parent then
+                return
+            end
+            TitleGradient.Color = MakeBlackWhiteGradient((os.clock() * 0.25) % 1)
+            WindowTitle.TextColor3 = Color3.new(1, 1, 1)
+        end))
 
         --// Top Right Bar \\--
         RightWrapper = New("Frame", {
@@ -12242,6 +12358,22 @@ function Library:CreateWindow(WindowInfo)
             TextTransparency = 0.5,
             Parent = BottomBar,
         })
+
+        local FooterGradient = Instance.new("UIGradient")
+        FooterGradient.Color = MakeBlackWhiteGradient(0)
+        FooterGradient.Rotation = 0
+        FooterGradient.Parent = FooterLabel
+
+        Library:GiveSignal(RunService.RenderStepped:Connect(function()
+            if Library.Unloaded or not FooterLabel or not FooterLabel.Parent then
+                return
+            end
+            local Clock = os.clock()
+            FooterGradient.Color = MakeBlackWhiteGradient((Clock * 0.28) % 1)
+            FooterGradient.Offset = Vector2.new((Clock * 0.28) % 2 - 1, 0)
+            FooterGradient.Rotation = math.sin(Clock * 0.85) * 16
+            FooterLabel.TextColor3 = Color3.new(1, 1, 1)
+        end))
 
         --// Resize Button \\--
         if WindowInfo.Resizable then
@@ -15823,6 +15955,7 @@ function Library:CreateLoading(LoadingInfo)
         Parent = ScreenGui,
     })
     Library:AddOutline(MainFrame)
+    AddGlassSheen(MainFrame)
     table.insert(Library.Corners, New("UICorner", { CornerRadius = UDim.new(0, Library.CornerRadius), Parent = MainFrame }))
 
     local MainScale = New("UIScale", {
