@@ -7,7 +7,7 @@ end)
 
 local HttpService: HttpService = cloneref(game:GetService("HttpService"))
 
---// Fix is_____ functions for shitsploits, those functions should never error, only return a boolean. (why is this still a problem in the big 2026)
+--// 修复部分 exploit 执行器里的 is_____ 系列函数：这些函数本不该报错，只应返回布尔值。（都 2026 年了这还是个问题）
 local isfolder, isfile, listfiles = isfolder, isfile, listfiles
 local isfolder_copy, isfile_copy, listfiles_copy = clonefunction(isfolder), clonefunction(isfile), clonefunction(listfiles)
 local isfolder_success, isfolder_error = pcall(function() return isfolder_copy("test" .. tostring(math.random(1000000, 9999999))) end)
@@ -29,19 +29,19 @@ if isfolder_success == false or typeof(isfolder_error) ~= "boolean" then
     end
 end
 
---// WCAG21 constants (https://www.w3.org/TR/WCAG21/#dfn-relative-luminance)
-local ContrastWarnThreshold = 4.5 --// Accessibility: minimum WCAG AA contrast ratio for normal text
-local SrgbLinearThreshold = 0.03928 --// sRGB channel value below which the linear conversion is a simple divide
-local SrgbLinearDivisor = 12.92 --// Divisor used for channel values below SrgbLinearThreshold
-local SrgbGammaOffset = 0.055 --// Offset applied before the gamma expansion power curve
-local SrgbGammaScale = 1.055 --// Scale applied before the gamma expansion power curve
-local SrgbGammaExponent = 2.4 --// Exponent for the gamma expansion power curve
+--// WCAG21 常量（https://www.w3.org/TR/WCAG21/#dfn-relative-luminance）
+local ContrastWarnThreshold = 4.5 --// 无障碍：普通文本的最低 WCAG AA 对比度
+local SrgbLinearThreshold = 0.03928 --// sRGB 通道值低于此值时，线性转换采用简单除法
+local SrgbLinearDivisor = 12.92 --// 用于低于 SrgbLinearThreshold 的通道值的除数
+local SrgbGammaOffset = 0.055 --// 伽马扩展幂曲线之前应用的偏移量
+local SrgbGammaScale = 1.055 --// 伽马扩展幂曲线之前应用的缩放系数
+local SrgbGammaExponent = 2.4 --// 伽马扩展幂曲线的指数
 local LuminanceRedWeight,
       LuminanceGreenWeight,
-      LuminanceBlueWeight = 0.2126, 0.7152, 0.0722 --// R, G, B channel weights in the relative luminance formula
-local ContrastRatioOffset = 0.05 --// Offset added to both luminances when computing a contrast ratio
+      LuminanceBlueWeight = 0.2126, 0.7152, 0.0722 --// 相对亮度公式中 R、G、B 通道的权重
+local ContrastRatioOffset = 0.05 --// 计算对比度时加到两个亮度上的偏移量
 
---// Theme Manager
+--// 主题管理器
 local SchemeIndexes = { "FontColor", "MainColor", "AccentColor", "BackgroundColor", "OutlineColor" }
 
 local ThemeManager = {
@@ -52,83 +52,15 @@ local ThemeManager = {
     AppliedToTab = false,
     DefaultThemeName = nil,
 
-    --// Accessibility: contrast warning state
+    --// 无障碍：对比度警告状态
     ContrastLabel = nil,
     ContrastWasPoor = false,
 
     BuiltInThemes = {
-        ["Default"] = {
+        ["默认"] = {
             1,
-            { FontColor = "ffffff", MainColor = "191919", AccentColor = "7d55ff", BackgroundColor = "0f0f0f", OutlineColor = "282828", BackgroundImage = "" },
+            { FontColor = "ffffff", MainColor = "1a1a1a", AccentColor = "ffffff", BackgroundColor = "000000", OutlineColor = "808080", BackgroundImage = "" },
         },
-        ["BBot"] = {
-            2,
-            { FontColor = "ffffff", MainColor = "1e1e1e", AccentColor = "7e48a3", BackgroundColor = "232323", OutlineColor = "141414", BackgroundImage = "" },
-        },
-        ["Fatality"] = {
-            3,
-            { FontColor = "ffffff", MainColor = "1e1842", AccentColor = "c50754", BackgroundColor = "191335", OutlineColor = "3c355d", BackgroundImage = "" },
-        },
-        ["Jester"] = {
-            4,
-            { FontColor = "ffffff", MainColor = "242424", AccentColor = "db4467", BackgroundColor = "1c1c1c", OutlineColor = "373737", BackgroundImage = "" },
-        },
-        ["Mint"] = {
-            5,
-            { FontColor = "ffffff", MainColor = "242424", AccentColor = "3db488", BackgroundColor = "1c1c1c", OutlineColor = "373737", BackgroundImage = "" },
-        },
-        ["Tokyo Night"] = {
-            6,
-            { FontColor = "ffffff", MainColor = "191925", AccentColor = "6759b3", BackgroundColor = "16161f", OutlineColor = "323232", BackgroundImage = "" },
-        },
-        ["Ubuntu"] = {
-            7,
-            { FontColor = "ffffff", MainColor = "3e3e3e", AccentColor = "e2581e", BackgroundColor = "323232", OutlineColor = "191919", BackgroundImage = "" },
-        },
-        ["Quartz"] = {
-            8,
-            { FontColor = "ffffff", MainColor = "232330", AccentColor = "426e87", BackgroundColor = "1d1b26", OutlineColor = "27232f", BackgroundImage = "" },
-        },
-        ["Nord"] = {
-            9,
-            { FontColor = "eceff4", MainColor = "3b4252", AccentColor = "88c0d0", BackgroundColor = "2e3440", OutlineColor = "4c566a", BackgroundImage = "" },
-        },
-        ["Dracula"] = {
-            10,
-            { FontColor = "f8f8f2", MainColor = "44475a", AccentColor = "ff79c6", BackgroundColor = "282a36", OutlineColor = "6272a4", BackgroundImage = "" },
-        },
-        ["Monokai"] = {
-            11,
-            { FontColor = "f8f8f2", MainColor = "272822", AccentColor = "f92672", BackgroundColor = "1e1f1c", OutlineColor = "49483e", BackgroundImage = "" },
-        },
-        ["Gruvbox"] = {
-            12,
-            { FontColor = "ebdbb2", MainColor = "3c3836", AccentColor = "fb4934", BackgroundColor = "282828", OutlineColor = "504945", BackgroundImage = "" },
-        },
-        ["Solarized"] = {
-            13,
-            { FontColor = "839496", MainColor = "073642", AccentColor = "cb4b16", BackgroundColor = "002b36", OutlineColor = "586e75", BackgroundImage = "" },
-        },
-        ["Catppuccin"] = {
-            14,
-            { FontColor = "d9e0ee", MainColor = "302d41", AccentColor = "f5c2e7", BackgroundColor = "1e1e2e", OutlineColor = "575268", BackgroundImage = "" },
-        },
-        ["One Dark"] = {
-            15,
-            { FontColor = "abb2bf", MainColor = "282c34", AccentColor = "c678dd", BackgroundColor = "21252b", OutlineColor = "5c6370", BackgroundImage = "" },
-        },
-        ["Cyberpunk"] = {
-            16,
-            { FontColor = "f9f9f9", MainColor = "262335", AccentColor = "00ff9f", BackgroundColor = "1a1a2e", OutlineColor = "413c5e", BackgroundImage = "" },
-        },
-        ["Oceanic Next"] = {
-            17,
-            { FontColor = "d8dee9", MainColor = "1b2b34", AccentColor = "6699cc", BackgroundColor = "16232a", OutlineColor = "343d46", BackgroundImage = "" },
-        },
-        ["Material"] = {
-            18,
-            { FontColor = "eeffff", MainColor = "212121", AccentColor = "82aaff", BackgroundColor = "151515", OutlineColor = "424242", BackgroundImage = "" },
-        }
     }
 }
 
@@ -136,7 +68,7 @@ function ThemeManager:SetLibrary(Library)
     ThemeManager.Library = Library
 end
 
---// Helpers \\--
+--// 辅助函数 \\--
 local function Trim(Text: string)
     return Text:match("^%s*(.-)%s*$")
 end
@@ -153,7 +85,7 @@ local function IsValidFolderPath(Name: string): boolean
     )
 end
 
---// Contrast helpers \\--
+--// 对比度辅助函数 \\--
 local function LinearizeChannel(Channel: number): number
     if Channel <= SrgbLinearThreshold then
         return Channel / SrgbLinearDivisor
@@ -185,7 +117,7 @@ local function IsValidThemeData(Data: any): boolean
         return false
     end
 
-    --// Require the color scheme to be present; font/background image are optional and fall back to current values
+    --// 必须提供配色方案；字体和背景图可选，缺失时回退到当前值
     for _, SchemeIndex in SchemeIndexes do
         if typeof(Data[SchemeIndex]) ~= "string" then
             return false
@@ -195,7 +127,7 @@ local function IsValidThemeData(Data: any): boolean
     return true
 end
 
---// Folder helper \\--
+--// 文件夹辅助 \\--
 local function SplitPath(Path: string): {string}
 	local Result = {}
 	local Current = ""
@@ -218,7 +150,7 @@ end
 
 local GetCurrentThemesPath = GetFolderPath
 
---// Files helper \\--
+--// 文件辅助 \\--
 local function GetThemePath(ThemeName: string): false | string
     local CurrentThemesPath = GetCurrentThemesPath()
     return if CurrentThemesPath == false then false else string.format("%s/%s.json", CurrentThemesPath, ThemeName)
@@ -238,7 +170,7 @@ local function GetDefaultThemePath(): false | string
     return if CurrentThemesPath == false then false else string.format("%s/default.txt", CurrentThemesPath)
 end
 
---// Folders \\--
+--// 文件夹 \\--
 function ThemeManager:GetPaths(): {string}
     local FolderPath = GetFolderPath()
     return if FolderPath == false then {} else SplitPath(FolderPath)
@@ -270,13 +202,13 @@ function ThemeManager:CheckFolderTree()
 end
 
 function ThemeManager:SetFolder(Folder: string)
-    assert(IsValidFolderPath(Folder), "Invalid path provided")
+    assert(IsValidFolderPath(Folder), "提供的路径无效")
 
     ThemeManager.Folder = Folder
     ThemeManager:BuildFolderTree()
 end
 
---// Theme Management \\--
+--// 主题管理 \\--
 function ThemeManager:ReloadCustomThemes()
     local SettingsPath = GetCurrentThemesPath()
     if SettingsPath == false then
@@ -286,7 +218,7 @@ function ThemeManager:ReloadCustomThemes()
     pcall(makefolder, SettingsPath)
     local SuccessList, Files = pcall(listfiles, SettingsPath)
     if not (SuccessList and typeof(Files) == "table") then
-        ThemeManager.Library:Notify(string.format("Failed to load theme list: %s", tostring(Files)))
+        ThemeManager.Library:Notify(string.format("加载主题列表失败：%s", tostring(Files)))
         return {}
     end
 
@@ -344,21 +276,21 @@ end
 
 function ThemeManager:SaveCustomTheme(ThemeName: string): any
     if IsStringEmpty(ThemeName) then
-        return false, "Invalid theme name provided"
+        return false, "提供的主题名无效"
     end
 
     if string.lower(ThemeName) == "default" then
-        return false, "Invalid theme name provided"
+        return false, "提供的主题名无效"
     end
 
     local ThemePath = GetThemePath(ThemeName)
     if ThemePath == false then
-        return false, "Invalid theme name provided"
+        return false, "提供的主题名无效"
     end
 
     ThemeManager:CheckFolderTree()
 
-    --// Custom theme files use the same flat shape as an exported theme JSON, so reuse the encoder
+    --// 自定义主题文件与导出的主题 JSON 结构一致，因此复用编码器
     local EncodedData, SuccessEncode, EncodeErrorMessage = ThemeManager:SaveJSON()
     if not SuccessEncode then
         return false, EncodeErrorMessage
@@ -366,7 +298,7 @@ function ThemeManager:SaveCustomTheme(ThemeName: string): any
 
     local SuccessWrite, ErrorMessage = pcall(writefile, ThemePath, EncodedData)
     if not SuccessWrite then
-        return false, "Failed to write theme file: " .. tostring(ErrorMessage)
+        return false, "写入主题文件失败：" .. tostring(ErrorMessage)
     end
 
     return true
@@ -374,17 +306,17 @@ end
 
 function ThemeManager:Delete(ThemeName: string): (boolean | string?)
     if IsStringEmpty(ThemeName) then
-        return false, "No theme is selected"
+        return false, "未选择主题"
     end
 
     local ThemePath = GetThemePath(ThemeName)
     if ThemePath == false or not isfile(ThemePath) then
-        return false, "Theme file does not exist"
+        return false, "主题文件不存在"
     end
 
     local SuccessDelete, ErrorMessage = pcall(delfile, ThemePath)
     if not SuccessDelete then
-        return false, "Failed to delete theme file: " .. tostring(ErrorMessage)
+        return false, "删除主题文件失败：" .. tostring(ErrorMessage)
     end
 
     if ThemeName == ThemeManager.DefaultThemeName then
@@ -394,17 +326,17 @@ function ThemeManager:Delete(ThemeName: string): (boolean | string?)
     return true
 end
 
---// Default Theme \\--
+--// 默认主题 \\--
 function ThemeManager:GetDefaultTheme(): (string, boolean, string?)
     ThemeManager:CheckFolderTree()
 
     local DefaultThemePath = GetDefaultThemePath()
     if DefaultThemePath == false then
-        return "none", false, "Invalid path provided"
+        return "none", false, "提供的路径无效"
     end
 
     if not isfile(DefaultThemePath) then
-        return "none", false, "Default theme is not set"
+        return "none", false, "未设置默认主题"
     end
 
     local SuccessRead, DefaultThemeName = pcall(readfile, DefaultThemePath)
@@ -414,7 +346,7 @@ function ThemeManager:GetDefaultTheme(): (string, boolean, string?)
 
     local ConfigExists = DoesThemeExist(DefaultThemeName, true)
     if not ConfigExists then
-        return "none", false, "Theme file not found"
+        return "none", false, "未找到主题文件"
     end
 
     ThemeManager.DefaultThemeName = DefaultThemeName
@@ -422,11 +354,11 @@ function ThemeManager:GetDefaultTheme(): (string, boolean, string?)
 end
 
 function ThemeManager:SetDefaultTheme(Theme: any)
-    assert(ThemeManager.Library, "Library is not set, call ThemeManager:SetLibrary(Library) first.")
-    assert(not ThemeManager.AppliedToTab, "Cannot set default theme after applying ThemeManager to a tab!")
+    assert(ThemeManager.Library, "库未设置，请先调用 ThemeManager:SetLibrary(Library)。")
+    assert(not ThemeManager.AppliedToTab, "将 ThemeManager 应用到标签页后，不能再设置默认主题！")
 
     local Library = ThemeManager.Library
-    local DefaultThemeData = ThemeManager.BuiltInThemes["Default"][2]
+    local DefaultThemeData = ThemeManager.BuiltInThemes["默认"][2]
 
     local LibraryScheme = {}
     local FinalTheme = {}
@@ -450,7 +382,7 @@ function ThemeManager:SetDefaultTheme(Theme: any)
         end
     end
 
-    --// Font
+    --// 字体
     local FontFace = Theme["FontFace"]
     local FontFaceType = typeof(FontFace)
     
@@ -467,32 +399,32 @@ function ThemeManager:SetDefaultTheme(Theme: any)
         FinalTheme.FontFace = "Code"
     end
 
-    --// Default Scheme Colors
+    --// 默认方案颜色
     for _, DefaultSchemeColor in { "RedColor", "DestructiveColor", "DarkColor", "WhiteColor" } do
         LibraryScheme[DefaultSchemeColor] = Library.Scheme[DefaultSchemeColor]
     end
 
-    --// Apply
+    --// 应用
     Library.Scheme = LibraryScheme
-    ThemeManager.BuiltInThemes["Default"] = { 1, FinalTheme }
+    ThemeManager.BuiltInThemes["默认"] = { 1, FinalTheme }
 
     Library:UpdateColorsUsingRegistry()
 end
 
 function ThemeManager:SaveDefault(ThemeName: string): (boolean, string?)
     if IsStringEmpty(ThemeName) then
-        return false, "No theme is selected"
+        return false, "未选择主题"
     end
 
     ThemeManager:CheckFolderTree()
 
     local DefaultThemePath = GetDefaultThemePath()
     if DefaultThemePath == false then
-        return false, "Invalid path provided"
+        return false, "提供的路径无效"
     end
 
     if not DoesThemeExist(ThemeName, true) then
-        return false, "Theme does not exist"
+        return false, "主题不存在"
     end
 
     local SuccessWrite, ErrorMessage = pcall(writefile, DefaultThemePath, ThemeName)
@@ -507,8 +439,8 @@ end
 function ThemeManager:LoadDefault()
     local ThemeName, Success, FetchErrorMessage = ThemeManager:GetDefaultTheme()
     if not Success or FetchErrorMessage then
-        if FetchErrorMessage ~= "Default theme is not set" then
-            ThemeManager.Library:Notify(string.format("Failed to apply default theme: %s", FetchErrorMessage))
+        if FetchErrorMessage ~= "未设置默认主题" then
+            ThemeManager.Library:Notify(string.format("应用默认主题失败：%s", FetchErrorMessage))
         end
 
         return
@@ -521,11 +453,11 @@ function ThemeManager:LoadDefault()
 
     local SuccessLoad, LoadErrorMessage = ThemeManager:ApplyTheme(ThemeName)
     if not SuccessLoad then
-        ThemeManager.Library:Notify(string.format("Failed to apply default theme: %s", LoadErrorMessage))
+        ThemeManager.Library:Notify(string.format("应用默认主题失败：%s", LoadErrorMessage))
         return
     end
 
-    ThemeManager.Library:Notify(string.format("Successfully applied default theme %q", ThemeName))
+    ThemeManager.Library:Notify(string.format("已成功应用默认主题 %q", ThemeName))
 end
 
 function ThemeManager:DeleteDefaultTheme(): (boolean, string?)
@@ -533,11 +465,11 @@ function ThemeManager:DeleteDefaultTheme(): (boolean, string?)
 
     local DefaultThemePath = GetDefaultThemePath()
     if DefaultThemePath == false then
-        return false, "Invalid path provided"
+        return false, "提供的路径无效"
     end
 
     if not isfile(DefaultThemePath) then
-        return false, "Default theme is not set"
+        return false, "未设置默认主题"
     end
 
     local SuccessDelete, ErrorMessage = pcall(delfile, DefaultThemePath)
@@ -549,7 +481,7 @@ function ThemeManager:DeleteDefaultTheme(): (boolean, string?)
     return true
 end
 
---// Accessibility: contrast checking \\--
+--// 无障碍：对比度检查 \\--
 function ThemeManager:GetContrastReport(): { Ratio: number, PairName: string, Passes: boolean }
     local Library = ThemeManager.Library
     local FontColorOption = Library.Options.FontColor
@@ -562,8 +494,8 @@ function ThemeManager:GetContrastReport(): { Ratio: number, PairName: string, Pa
 
     local FontColor = FontColorOption.Value
     local Surfaces = {
-        { Name = "font color vs. background color", Color = BackgroundColorOption.Value },
-        { Name = "font color vs. main color", Color = MainColorOption.Value },
+        { Name = "字体颜色与背景颜色", Color = BackgroundColorOption.Value },
+        { Name = "字体颜色与主颜色", Color = MainColorOption.Value },
     }
 
     local WorstRatio, WorstName = math.huge, ""
@@ -597,13 +529,13 @@ function ThemeManager:UpdateContrastWarning()
     end
 
     if Report.Passes then
-        ContrastLabel:SetText(string.format("Contrast check: good (%.1f:1)", Report.Ratio))
+        ContrastLabel:SetText(string.format("对比度检查：良好（%.1f:1）", Report.Ratio))
 
         TextLabel.TextColor3 = Library.Scheme.FontColor
         Library.Registry[TextLabel].TextColor3 = "FontColor"
     else
         ContrastLabel:SetText(string.format(
-            "Low contrast (%.1f:1) between %s. Aim for at least %.1f:1 so text stays readable.",
+            "对比度过低（%.1f:1）：%s。建议至少 %.1f:1 以保持文字可读。",
             Report.Ratio, Report.PairName, ContrastWarnThreshold
         ))
 
@@ -612,9 +544,9 @@ function ThemeManager:UpdateContrastWarning()
 
         if not ThemeManager.ContrastWasPoor then
             Library:Notify({
-                Title = "Low contrast theme",
+                Title = "低对比度主题",
                 Description = string.format(
-                    "Your %s has a contrast ratio of %.1f:1, below the recommended %.1f:1. Text may be hard to read.",
+                    "你的 %s 对比度为 %.1f:1，低于建议的 %.1f:1，文字可能难以阅读。",
                     Report.PairName, Report.Ratio, ContrastWarnThreshold
                 ),
                 Time = 10,
@@ -625,7 +557,7 @@ function ThemeManager:UpdateContrastWarning()
     ThemeManager.ContrastWasPoor = not Report.Passes
 end
 
---// Apply Theme \\--
+--// 应用主题 \\--
 function ThemeManager:ThemeUpdate()
     local Library = ThemeManager.Library
 
@@ -640,11 +572,11 @@ function ThemeManager:ThemeUpdate()
     ThemeManager:UpdateContrastWarning()
 end
 
---// Applies a flat theme data table (either a parsed theme file or an imported JSON blob) to the library.
---// Split out of ApplyTheme so imported JSON can go through the same path as themes loaded from disk.
+--// 将扁平的主题数据表（解析出的主题文件或导入的 JSON）应用到库。
+--// 从 ApplyTheme 中拆分出来，使导入的 JSON 能与从磁盘加载的主题走同一路径。
 function ThemeManager:ApplyThemeData(ThemeData: any): (boolean, string?)
     if typeof(ThemeData) ~= "table" then
-        return false, "Invalid theme data"
+        return false, "主题数据无效"
     end
 
     local Library = ThemeManager.Library
@@ -673,7 +605,7 @@ function ThemeManager:ApplyThemeData(ThemeData: any): (boolean, string?)
             Library.Scheme[Index] = FinalValue
 
         else
-            continue --// Unrecognized field, ignore it
+            continue --// 无法识别的字段，忽略
         end
 
         if Element then
@@ -687,27 +619,27 @@ end
 
 function ThemeManager:ApplyTheme(ThemeName: string)
     if IsStringEmpty(ThemeName) then
-        return false, "No theme is selected"
+        return false, "未选择主题"
     end
 
     local CustomThemeData = ThemeManager:GetCustomTheme(ThemeName)
     local Data = CustomThemeData or ThemeManager.BuiltInThemes[ThemeName]
     
     if not Data then
-        return false, "Theme not found"
+        return false, "未找到主题"
     end
     
     local ThemeData = CustomThemeData or Data[2]
     return ThemeManager:ApplyThemeData(ThemeData)
 end
 
---// JSON Import & Export \\--
+--// JSON 导入与导出 \\--
 function ThemeManager:SaveJSON(): (string, boolean, string?)
     local ThemeData = BuildCurrentThemeData()
 
     local SuccessEncode, EncodedData = pcall(HttpService.JSONEncode, HttpService, ThemeData)
     if not SuccessEncode then
-        return "", false, "Failed to encode data"
+        return "", false, "数据编码失败"
     end
 
     return EncodedData, true
@@ -715,18 +647,18 @@ end
 
 function ThemeManager:LoadJSON(Content: string): (boolean, string?)
     if IsStringEmpty(Content) then
-        return false, "No JSON provided"
+        return false, "未提供 JSON"
     end
 
     local SuccessDecode, Decoded = pcall(HttpService.JSONDecode, HttpService, Content)
     if not SuccessDecode or not IsValidThemeData(Decoded) then
-        return false, "Failed to decode theme data"
+        return false, "主题数据解码失败"
     end
 
     return ThemeManager:ApplyThemeData(Decoded)
 end
 
---// GUI \\--
+--// 图形界面 \\--
 local function ShowDialog(
     Condition: () -> boolean,
 
@@ -748,7 +680,7 @@ local function ShowDialog(
 
         FooterButtons = {
             Cancel = {
-                Title = "Cancel",
+                Title = "取消",
                 Variant = "Ghost",
                 Order = 1,
                 Callback = function(Dialog)
@@ -770,7 +702,7 @@ local function ShowDialog(
 end
 
 function ThemeManager:CreateThemeManager(Themesbox: any)
-    assert(ThemeManager.Library, "Library is not set, call ThemeManager:SetLibrary(Library) first.")
+    assert(ThemeManager.Library, "库未设置，请先调用 ThemeManager:SetLibrary(Library)。")
 
     local BuiltInThemesNames = {}
     for Name, _ThemeData in ThemeManager.BuiltInThemes do
@@ -788,7 +720,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     local function RefreshDefaultThemeLabel()
         local DefaultThemeName, _Success, _ErrorMessage = ThemeManager:GetDefaultTheme()
 
-        DefaultThemeLabel:SetText(string.format("Current default theme: %s", DefaultThemeName))
+        DefaultThemeLabel:SetText(string.format("当前默认主题：%s", DefaultThemeName))
         if CustomThemeList then RefreshList() end
     end
 
@@ -810,14 +742,14 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     local OutlineColor = CreateColorOption("Outline color", "OutlineColor")
     local FontColor = CreateColorOption("Font color", "FontColor")
 
-    --// Accessibility: live contrast readout for the colors above
+    --// 无障碍：上述颜色的实时对比度读数
     ThemeManager.ContrastLabel = Themesbox:AddLabel({
-        Text = "Contrast check: n/a",
+        Text = "对比度检查：不适用",
         DoesWrap = true,
     })
 
     Themesbox:AddDropdown("FontFace", {
-        Text = "Font Face",
+        Text = "字体",
         Default = "Code",
         
         Values = { "BuilderSans", "Code", "Fantasy", "Gotham", "Jura", "Roboto", "RobotoMono", "SourceSans" },
@@ -826,7 +758,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     })
     
     Themesbox:AddInput("BackgroundImage", { 
-        Text = "Background Image",
+        Text = "背景图片",
 
         Default = "",
         Finished = true,
@@ -837,47 +769,47 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     Themesbox:AddDivider()
 
     Themesbox:AddDropdown("ThemeManager_ThemeList", { 
-        Text = "Theme list", 
+        Text = "主题列表", 
 
         Values = BuiltInThemesNames,
         AllowNull = true,
         Multi = false,
 
         FormatDisplayValue = function(Value: any)
-            if Value ~= "Default" and Value == ThemeManager.DefaultThemeName then
-                return string.format("%s (default)", Value)
+            if Value ~= "默认" and Value == ThemeManager.DefaultThemeName then
+                return string.format("%s（默认）", Value)
             end
 
             return Value
         end,
         FormatListValue = function(Value: any)
-            if Value ~= "Default" and Value == ThemeManager.DefaultThemeName then
-                return string.format("%s (default)", Value)
+            if Value ~= "默认" and Value == ThemeManager.DefaultThemeName then
+                return string.format("%s（默认）", Value)
             end
 
             return Value
         end
     })
 
-    Themesbox:AddButton("Set as default", function()
+    Themesbox:AddButton("设为默认", function()
         local ThemeName = ThemeList.Value
         ThemeManager:SaveDefault(ThemeName)
 
-        ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", ThemeName))
+        ThemeManager.Library:Notify(string.format("已成功将默认主题设为 %q", ThemeName))
         RefreshDefaultThemeLabel()
     end)
 
     Themesbox:AddDivider()
 
     CustomThemeName = Themesbox:AddInput("ThemeManager_CustomThemeName", { 
-        Text = "Custom theme name" 
+        Text = "自定义主题名称" 
     })
 
     local function SaveThemeWithContrastCheck(Name: string, SuccessMessage: string, OnSaved: (() -> nil)?)
         local function DoSave()
             local Success, ErrorMessage = ThemeManager:SaveCustomTheme(Name)
             if not Success then
-                ThemeManager.Library:Notify(string.format("Failed to save theme %q: %s", Name, ErrorMessage))
+                ThemeManager.Library:Notify(string.format("保存主题 %q 失败：%s", Name, ErrorMessage))
                 return
             end
 
@@ -897,26 +829,26 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
             end,
 
             "ThemeManager_LowContrastSave",
-            "Low contrast theme",
+            "低对比度主题",
             string.format(
-                "This theme has a contrast ratio of %.1f:1 between %s, below the recommended %.1f:1. Text may be hard to read. Save anyway?",
+                "该主题的对比度为 %.1f:1（%s），低于建议的 %.1f:1，文字可能难以阅读。仍要保存吗？",
                 Report.Ratio, Report.PairName, ContrastWarnThreshold
             ),
 
-            "Save Anyway",
+            "仍要保存",
             DoSave
         )
     end
 
-    Themesbox:AddButton("Create theme", function()
+    Themesbox:AddButton("创建主题", function()
         local Name = CustomThemeName.Value
         if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Theme name cannot be empty.")
+            ThemeManager.Library:Notify("主题名不能为空。")
             return
         end
 
         if string.lower(Name) == "default" then
-            ThemeManager.Library:Notify("Invalid theme name provided.")
+            ThemeManager.Library:Notify("提供的主题名无效。")
             return
         end
 
@@ -926,12 +858,12 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
             end,
 
             "ThemeManager_CreateTheme",
-            "Theme already exists",
-            string.format("A custom theme named %q already exists. Overwriting it will replace it with your current colors.", Name),
+            "主题已存在",
+            string.format("名为 %q 的自定义主题已存在。覆盖将用当前颜色替换它。", Name),
 
-            "Overwrite",
+            "覆盖",
             function()
-                SaveThemeWithContrastCheck(Name, "Successfully created theme %q", RefreshList)
+                SaveThemeWithContrastCheck(Name, "已成功创建主题 %q", RefreshList)
             end
         )
     end)
@@ -939,7 +871,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     Themesbox:AddDivider()
 
     CustomThemeList = Themesbox:AddDropdown("ThemeManager_CustomThemeList", { 
-        Text = "Custom themes",
+        Text = "自定义主题",
 
         Values = ThemeManager:ReloadCustomThemes(), 
         AllowNull = true,
@@ -947,35 +879,35 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
         FormatDisplayValue = function(Value: any)
             if Value == ThemeManager.DefaultThemeName then
-                return string.format("%s (default)", Value)
+                return string.format("%s（默认）", Value)
             end
 
             return Value
         end,
         FormatListValue = function(Value: any)
             if Value == ThemeManager.DefaultThemeName then
-                return string.format("%s (default)", Value)
+                return string.format("%s（默认）", Value)
             end
 
             return Value
         end
     })
 
-    Themesbox:AddButton("Load theme", function()
+    Themesbox:AddButton("加载主题", function()
         local Name = CustomThemeList.Value
         if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
+            ThemeManager.Library:Notify("请先选择一个主题。")
             return
         end
 
         ThemeManager:ApplyTheme(Name)
-        ThemeManager.Library:Notify(string.format("Successfully loaded theme %q", Name))
+        ThemeManager.Library:Notify(string.format("已成功加载主题 %q", Name))
     end)
 
-    Themesbox:AddButton("Overwrite theme", function()
+    Themesbox:AddButton("覆盖主题", function()
         local Name = CustomThemeList.Value
         if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
+            ThemeManager.Library:Notify("请先选择一个主题。")
             return
         end
 
@@ -985,20 +917,20 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
             end,
 
             "ThemeManager_OverwriteTheme",
-            "Overwrite theme",
-            string.format("Are you sure you want to overwrite %q with your current colors? This cannot be undone.", Name),
+            "覆盖主题",
+            string.format("确定要用当前颜色覆盖 %q 吗？此操作无法撤销。", Name),
 
-            "Overwrite",
+            "覆盖",
             function()
-                SaveThemeWithContrastCheck(Name, "Successfully overwrote theme %q")
+                SaveThemeWithContrastCheck(Name, "已成功覆盖主题 %q")
             end
         )
     end)
 
-    Themesbox:AddButton("Delete theme", function()
+    Themesbox:AddButton("删除主题", function()
         local Name = CustomThemeList.Value
         if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
+            ThemeManager.Library:Notify("请先选择一个主题。")
             return
         end
 
@@ -1008,74 +940,74 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
             end,
 
             "ThemeManager_DeleteTheme",
-            "Delete theme",
-            string.format("Are you sure you want to delete %q? This cannot be undone.", Name),
+            "删除主题",
+            string.format("确定要删除 %q 吗？此操作无法撤销。", Name),
             
-            "Delete",
+            "删除",
             function()
                 local Success, ErrorMessage = ThemeManager:Delete(Name)
                 if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to delete theme: %s", ErrorMessage))
+                    ThemeManager.Library:Notify(string.format("删除主题失败：%s", ErrorMessage))
                     return
                 end
 
-                ThemeManager.Library:Notify(string.format("Successfully deleted theme %q", Name))
+                ThemeManager.Library:Notify(string.format("已成功删除主题 %q", Name))
                 RefreshDefaultThemeLabel()
             end
         )
     end)
 
-    Themesbox:AddButton("Refresh list", RefreshList)
+    Themesbox:AddButton("刷新列表", RefreshList)
 
-    Themesbox:AddButton("Set as default", function()
+    Themesbox:AddButton("设为默认", function()
         local Name = CustomThemeList.Value
         if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
+            ThemeManager.Library:Notify("请先选择一个主题。")
             return
         end
 
         ThemeManager:SaveDefault(Name)
-        ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", Name))
+        ThemeManager.Library:Notify(string.format("已成功将默认主题设为 %q", Name))
         RefreshDefaultThemeLabel()
     end)
 
-    Themesbox:AddButton("Reset default", function()
+    Themesbox:AddButton("重置默认", function()
         ShowDialog(
             function(): boolean
                 return true
             end,
 
             "ThemeManager_ResetDefault",
-            "Reset default theme",
-            "Are you sure you want to clear the default theme? The library will revert to its built-in default on next load.",
+            "重置默认主题",
+            "确定要清除默认主题吗？下次加载时库将恢复为内置默认主题。",
             
-            "Reset",
+            "重置",
             function()
                 local Success, ErrorMessage = ThemeManager:DeleteDefaultTheme()
                 if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to reset default theme: %s", ErrorMessage))
+                    ThemeManager.Library:Notify(string.format("重置默认主题失败：%s", ErrorMessage))
                     return
                 end
 
-                ThemeManager.Library:Notify("Successfully reset default theme.")
+                ThemeManager.Library:Notify("已成功重置默认主题。")
                 RefreshDefaultThemeLabel()
             end
         )
     end)
 
-    DefaultThemeLabel = Themesbox:AddLabel("Current default theme: ...", true);
+    DefaultThemeLabel = Themesbox:AddLabel("当前默认主题：...", true);
 
     Themesbox:AddDivider()
 
-    --// Import & Export
+    --// 导入与导出
     Themesbox:AddInput("ThemeManager_ThemeJSON", {
-        Text = "Theme JSON"
+        Text = "主题 JSON"
     })
 
-    Themesbox:AddButton("Import theme", function()
+    Themesbox:AddButton("导入主题", function()
         local ThemeJSON = ThemeJSONInput.Value
         if IsStringEmpty(ThemeJSON) then
-            ThemeManager.Library:Notify("Theme JSON cannot be empty")
+            ThemeManager.Library:Notify("主题 JSON 不能为空")
             return
         end
 
@@ -1085,23 +1017,23 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
             end,
 
             "ThemeManager_ImportTheme",
-            "Import theme",
-            "Are you sure you want to import this theme? Your current colors will be overwritten.",
+            "导入主题",
+            "确定要导入此主题吗？当前颜色将被覆盖。",
 
-            "Import",
+            "导入",
             function()
                 local Success, ErrorMessage = ThemeManager:LoadJSON(ThemeJSON)
                 if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to import theme: %s", ErrorMessage))
+                    ThemeManager.Library:Notify(string.format("导入主题失败：%s", ErrorMessage))
                     return
                 end
 
-                ThemeManager.Library:Notify("Successfully imported theme")
+                ThemeManager.Library:Notify("已成功导入主题")
             end
         )
     end)
 
-    Themesbox:AddButton("Export current theme", function()
+    Themesbox:AddButton("导出当前主题", function()
         local EncodedData, Success, ErrorMessage = ThemeManager:SaveJSON()
         if not Success then
             ThemeManager.Library:Notify(ErrorMessage)
@@ -1111,11 +1043,11 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         ThemeJSONInput:SetValue(EncodedData)
         if setclipboard then
             setclipboard(EncodedData)
-            ThemeManager.Library:Notify("Copied theme to your clipboard")
+            ThemeManager.Library:Notify("已将主题复制到剪贴板")
         end
     end)
 
-    --// Set Variables
+    --// 设置变量
     CustomThemeList, CustomThemeName, ThemeList, FontFace, BackgroundImage, ThemeJSONInput =
         ThemeManager.Library.Options.ThemeManager_CustomThemeList,
         ThemeManager.Library.Options.ThemeManager_CustomThemeName,
@@ -1124,7 +1056,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         ThemeManager.Library.Options.BackgroundImage,
         ThemeManager.Library.Options.ThemeManager_ThemeJSON;
 
-    --// Handlers
+    --// 事件处理
     ThemeList:OnChanged(function()
         ThemeManager:ApplyTheme(ThemeList.Value)
     end)
@@ -1141,7 +1073,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     FontFace:OnChanged(function(Value) ThemeManager.Library:SetFont(Enum.Font[Value]) end)
     BackgroundImage:OnChanged(function(Value) ThemeManager.Library:SetBackgroundImage(Value) end)
 
-    --// Load default
+    --// 加载默认主题
     ThemeManager:LoadDefault()
     ThemeManager:UpdateContrastWarning()
     ThemeManager.AppliedToTab = true
@@ -1153,7 +1085,7 @@ end
 function ThemeManager:CreateGroupBox(Tab: any, IconName: string)
     return Tab:AddGroupbox({
         Side = "Left",
-        Name = "Themes",
+        Name = "主题",
         IconName = IconName or "paintbrush",
     })
 end
