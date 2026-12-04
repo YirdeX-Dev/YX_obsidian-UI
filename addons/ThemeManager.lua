@@ -59,18 +59,18 @@ local ThemeManager = {
                         },
                 },
 
-                ["芙宁娜"] = {
-                        2,
-                        {
-                                FontColor = "f2faff",
-                                MainColor = "3f68cf",
-                                AccentColor = "72c5fb",
-                                BackgroundColor = "1d3570",
-                                OutlineColor = "b8dcfb",
-                                BackgroundImage = "https://raw.githubusercontent.com/YirdeX-Dev/Miscs/refs/heads/main/_%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8_%E4%BA%8C%E6%AC%A1%E5%85%83-%E5%8E%9F%E7%A5%9E-%E6%B0%B4%E5%85%83%E7%B4%A0.jpg",
-                                FontFace = "BuilderSans",
-                        },
-                },
+           ["芙宁娜"] = {
+	2,
+	{
+		FontColor = "f2faff",
+		MainColor = "3f68cf",
+		AccentColor = "72c5fb",
+		BackgroundColor = "1d3570",
+		OutlineColor = "b8dcfb",
+		BackgroundImage = "https://raw.githubusercontent.com/YirdeX-Dev/Miscs/refs/heads/main/%E3%80%90%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8%E3%80%91%E4%BA%8C%E6%AC%A1%E5%85%83-%E5%8E%9F%E7%A5%9E-%E6%B0%B4%E5%85%83%E7%B4%A0.jpg",
+		FontFace = "BuilderSans",
+	},
+},
         },
 }
 
