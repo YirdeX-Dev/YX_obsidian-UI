@@ -1092,4 +1092,4 @@ end
 
 getgenv().ObsidianThemeManager = ThemeManager
 
-return ThemeManager
+return ThemeManager 
