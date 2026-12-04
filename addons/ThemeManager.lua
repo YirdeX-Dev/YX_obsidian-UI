@@ -59,7 +59,7 @@ local ThemeManager = {
     BuiltInThemes = {
         ["默认"] = {
             1,
-            { FontColor = "ffffff", MainColor = "1a1a1a", AccentColor = "ffffff", BackgroundColor = "000000", OutlineColor = "333333", BackgroundImage = "" },
+            { FontColor = "ffffff", MainColor = "1a1a1a", AccentColor = "ffffff", BackgroundColor = "000000", OutlineColor = "333333", BackgroundImage = "https://raw.githubusercontent.com/YirdeX-Dev/Miscs/refs/heads/main/%E3%80%90%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8%E3%80%91%E4%BA%94%E6%9D%A1%E6%82%9F-%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98.jpg" },
         },
     }
 }
