@@ -62,11 +62,11 @@ local ThemeManager = {
                 ["芙宁娜"] = {
                         2,
                         {
-                                FontColor = "eaf6ff",
-                                MainColor = "4a6ec3",
-                                AccentColor = "7fe6f5",
-                                BackgroundColor = "16294f",
-                                OutlineColor = "8fb6e8",
+                                FontColor = "e8f5ff",
+                                MainColor = "2c4a9c",
+                                AccentColor = "5ba9f0",
+                                BackgroundColor = "101c40",
+                                OutlineColor = "9cc2ee",
                                 BackgroundImage = "http://TARGET_A/YirdeX-Dev/Miscs/refs/heads/main/_%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8_%E4%BA%8C%E6%AC%A1%E5%85%83-%E5%8E%9F%E7%A5%9E-%E6%B0%B4%E5%85%83%E7%B4%A0.jpg",
                                 FontFace = "BuilderSans",
                         },
